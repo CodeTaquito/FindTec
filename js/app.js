@@ -9,6 +9,21 @@ const statusFilter = document.getElementById("statusFilter");
 // Elementos del formulario
 const publishForm = document.getElementById("publishForm");
 const imageInput = document.getElementById("imagen");
+const takePhotoButton = document.getElementById("takePhoto");
+const chooseImageButton = document.getElementById("chooseImage");
+
+// Abrir cámara
+takePhotoButton.addEventListener("click", () => {
+    imageInput.setAttribute("capture", "environment");
+    imageInput.click();
+});
+
+// Abrir galería
+chooseImageButton.addEventListener("click", () => {
+    imageInput.removeAttribute("capture");
+    imageInput.click();
+});
+
 const imagePreview = document.getElementById("imagePreview");
 const formMessage = document.getElementById("formMessage");
 
