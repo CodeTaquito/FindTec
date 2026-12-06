@@ -75,13 +75,23 @@ function mostrarPublicaciones(lista) {
         const fecha = document.createElement("p");
         fecha.textContent = `Fecha: ${publicacion.fecha}`;
 
+        const contactoTipo = document.createElement("p");
+        contactoTipo.textContent =
+            `Contacto por: ${publicacion.contacto_tipo || "No especificado"}`;
+        
+        const contactoDato = document.createElement("p");
+        contactoDato.textContent =
+            `Información de contacto: ${publicacion.contacto_dato || "No disponible"}`;
+        
         informacion.append(
             estado,
             nombre,
             descripcion,
             categoria,
             lugar,
-            fecha
+            fecha,
+            contactoTipo,
+            contactoDato
         );
 
         tarjeta.append(contenedorImagen, informacion);
@@ -119,6 +129,8 @@ async function cargarPublicaciones() {
         fecha: publicacion.fecha,
         estado: publicacion.estado,
         imagen: publicacion.imagen_url
+        contacto_tipo: publicacion.contacto_tipo,
+        contacto_dato: publicacion.contacto_dato,
     }));
 
     filtrarPublicaciones();
@@ -233,6 +245,9 @@ async function subirImagen(archivo) {
 
 publishForm.addEventListener("submit", async (evento) => {
     evento.preventDefault();
+
+    contacto_tipo: publishForm.contactoTipo.value,
+    contacto_dato: publishForm.contactoDato.value.trim(),
 
     const boton = publishForm.querySelector(
         'button[type="submit"]'
