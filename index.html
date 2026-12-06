@@ -181,19 +181,29 @@
                         Si seleccionas presencial, indica dónde y cuándo pueden encontrarte.
                     </small>
                 </div>
-                
                 <div class="form-group">
-                    <label for="imagen">Fotografía</label>
+                    <label>Fotografía</label>
+                
+                    <div class="image-actions">
+                        <button type="button" id="takePhoto">
+                            Tomar fotografía
+                        </button>
+                
+                        <button type="button" id="chooseImage">
+                            Elegir de galería
+                        </button>
+                    </div>
+                
                     <input
                         type="file"
                         id="imagen"
                         name="imagen"
                         accept="image/*"
+                        hidden
                     >
-                    <small>Puedes tomar una fotografía o seleccionar una imagen.</small>
+                
+                    <div id="imagePreview" class="image-preview"></div>
                 </div>
-        
-                <div id="imagePreview" class="image-preview"></div>
         
                 <button type="submit" class="btn btn-primary">
                     Publicar objeto
