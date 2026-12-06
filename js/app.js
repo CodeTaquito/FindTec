@@ -243,11 +243,9 @@ async function subirImagen(archivo) {
 // PUBLICAR OBJETO
 // =====================================
 
+
 publishForm.addEventListener("submit", async (evento) => {
     evento.preventDefault();
-
-    contacto_tipo: publishForm.contactoTipo.value,
-    contacto_dato: publishForm.contactoDato.value.trim(),
 
     const boton = publishForm.querySelector(
         'button[type="submit"]'
@@ -275,7 +273,9 @@ publishForm.addEventListener("submit", async (evento) => {
             lugar: publishForm.lugar.value.trim(),
             fecha: publishForm.fecha.value,
             estado: publishForm.estado.value,
-            imagen_url: imagenUrl
+            imagen_url: imagenUrl,
+            contacto_tipo: publishForm.contactoTipo.value,
+            contacto_dato: publishForm.contactoDato.value.trim()
         };
 
         // Guardar publicación en la base de datos
