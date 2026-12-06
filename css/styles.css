@@ -622,3 +622,34 @@ body {
         padding: 25px 5%;
     }
 }
+
+.image-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.image-actions button {
+    padding: 12px 18px;
+    border: none;
+    border-radius: 8px;
+    background-color: var(--primary);
+    color: white;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.image-actions button:hover {
+    background-color: var(--primary-dark);
+}
+
+@media (max-width: 600px) {
+    .image-actions {
+        flex-direction: column;
+    }
+
+    .image-actions button {
+        width: 100%;
+        min-height: 44px;
+    }
+}
