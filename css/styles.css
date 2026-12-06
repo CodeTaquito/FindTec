@@ -33,7 +33,7 @@ body {
 .header {
     background-color: var(--primary);
     color: var(--white);
-    padding: 14px 5%;
+    padding: 4px 5%;
 
     display: flex;
     align-items: center;
