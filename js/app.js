@@ -1,103 +1,10 @@
 
-// Publicaciones de prueba
-const publicaciones = [
-    {
-        id: 1,
-        nombre: "Audífonos inalámbricos",
-        descripcion: "Audífonos negros en su estuche.",
-        categoria: "Electrónica",
-        lugar: "Biblioteca",
-        fecha: "2026-12-04",
-        estado: "perdido",
-        imagen: ""
-    },
-    {
-        id: 2,
-        nombre: "Termo azul",
-        descripcion: "Termo de acero inoxidable color azul.",
-        categoria: "Accesorios",
-        lugar: "Cafetería",
-        fecha: "2026-12-05",
-        estado: "encontrado",
-        imagen: ""
-    },
-    {
-        id: 3,
-        nombre: "Cuaderno universitario",
-        descripcion: "Cuaderno de espiral con portada negra.",
-        categoria: "Material escolar",
-        lugar: "Edificio de Sistemas",
-        fecha: "2026-12-03",
-        estado: "perdido",
-        imagen: ""
-    }
-];
+const supabaseClient = window.supabaseClient;
 
-
-// Elementos del HTML
+// Elementos del catálogo
 const itemsGrid = document.getElementById("itemsGrid");
 const searchInput = document.getElementById("searchInput");
 const statusFilter = document.getElementById("statusFilter");
-
-
-// Mostrar publicaciones
-function mostrarPublicaciones(lista) {
-
-    itemsGrid.innerHTML = "";
-
-    if (lista.length === 0) {
-        itemsGrid.innerHTML = `
-            <p class="empty-message">
-                No se encontraron publicaciones.
-            </p>
-        `;
-
-        return;
-    }
-
-    lista.forEach(publicacion => {
-
-        const tarjeta = document.createElement("article");
-        tarjeta.className = "item-card";
-
-        const estadoTexto =
-            publicacion.estado === "perdido"
-                ? "Perdido"
-                : "Encontrado";
-
-        const imagenHTML = publicacion.imagen
-            ? `<img src="${publicacion.imagen}" alt="${publicacion.nombre}">`
-            : `<div class="image-placeholder">Sin fotografía</div>`;
-
-        tarjeta.innerHTML = `
-            <div class="item-image">
-                ${imagenHTML}
-            </div>
-
-            <div class="item-info">
-
-                <span class="status status-${publicacion.estado}">
-                    ${estadoTexto}
-                </span>
-
-                <h3>${publicacion.nombre}</h3>
-
-                <p>${publicacion.descripcion}</p>
-
-                <p><strong>Categoría:</strong> ${publicacion.categoria}</p>
-
-                <p><strong>Lugar:</strong> ${publicacion.lugar}</p>
-
-                <p><strong>Fecha:</strong> ${publicacion.fecha}</p>
-
-            </div>
-        `;
-
-        itemsGrid.appendChild(tarjeta);
-    });
-}
-
-
 
 // Elementos del formulario
 const publishForm = document.getElementById("publishForm");
@@ -105,47 +12,122 @@ const imageInput = document.getElementById("imagen");
 const imagePreview = document.getElementById("imagePreview");
 const formMessage = document.getElementById("formMessage");
 
-// Imagen seleccionada
-let imagenSeleccionada = "";
+// Publicaciones obtenidas de Supabase
+let publicaciones = [];
 
-// Vista previa de la fotografía
-imageInput.addEventListener("change", () => {
-    const archivo = imageInput.files[0];
+// =====================================
+// MOSTRAR PUBLICACIONES
+// =====================================
 
-    imagenSeleccionada = "";
-    imagePreview.innerHTML = "";
+function mostrarPublicaciones(lista) {
+    itemsGrid.replaceChildren();
 
-    if (!archivo) return;
+    if (lista.length === 0) {
+        const mensaje = document.createElement("p");
+        mensaje.className = "empty-message";
+        mensaje.textContent = "No se encontraron publicaciones.";
 
-    if (!archivo.type.startsWith("image/")) {
-        formMessage.textContent = "Selecciona un archivo de imagen válido.";
-        imageInput.value = "";
+        itemsGrid.appendChild(mensaje);
         return;
     }
 
-    if (archivo.size > 5 * 1024 * 1024) {
-        formMessage.textContent = "La imagen no debe superar los 5 MB.";
-        imageInput.value = "";
+    lista.forEach(publicacion => {
+        const tarjeta = document.createElement("article");
+        tarjeta.className = "item-card";
+
+        const contenedorImagen = document.createElement("div");
+        contenedorImagen.className = "item-image";
+
+        if (publicacion.imagen) {
+            const imagen = document.createElement("img");
+            imagen.src = publicacion.imagen;
+            imagen.alt = publicacion.nombre;
+            contenedorImagen.appendChild(imagen);
+        } else {
+            const placeholder = document.createElement("div");
+            placeholder.className = "image-placeholder";
+            placeholder.textContent = "Sin fotografía";
+            contenedorImagen.appendChild(placeholder);
+        }
+
+        const informacion = document.createElement("div");
+        informacion.className = "item-info";
+
+        const estado = document.createElement("span");
+        estado.className = `status status-${publicacion.estado}`;
+        estado.textContent =
+            publicacion.estado === "perdido"
+                ? "Perdido"
+                : "Encontrado";
+
+        const nombre = document.createElement("h3");
+        nombre.textContent = publicacion.nombre;
+
+        const descripcion = document.createElement("p");
+        descripcion.textContent = publicacion.descripcion;
+
+        const categoria = document.createElement("p");
+        categoria.textContent = `Categoría: ${publicacion.categoria}`;
+
+        const lugar = document.createElement("p");
+        lugar.textContent = `Lugar: ${publicacion.lugar}`;
+
+        const fecha = document.createElement("p");
+        fecha.textContent = `Fecha: ${publicacion.fecha}`;
+
+        informacion.append(
+            estado,
+            nombre,
+            descripcion,
+            categoria,
+            lugar,
+            fecha
+        );
+
+        tarjeta.append(contenedorImagen, informacion);
+        itemsGrid.appendChild(tarjeta);
+    });
+}
+
+// =====================================
+// CARGAR PUBLICACIONES DESDE SUPABASE
+// =====================================
+
+async function cargarPublicaciones() {
+    itemsGrid.textContent = "Cargando publicaciones...";
+
+    const { data, error } = await supabaseClient
+        .from("publicaciones")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        console.error("Error al cargar publicaciones:", error);
+
+        itemsGrid.textContent =
+            "No se pudieron cargar las publicaciones.";
+
         return;
     }
 
-    const lector = new FileReader();
+    publicaciones = data.map(publicacion => ({
+        id: publicacion.id,
+        nombre: publicacion.nombre,
+        descripcion: publicacion.descripcion,
+        categoria: publicacion.categoria,
+        lugar: publicacion.lugar,
+        fecha: publicacion.fecha,
+        estado: publicacion.estado,
+        imagen: publicacion.imagen_url
+    }));
 
-    lector.onload = () => {
-        imagenSeleccionada = lector.result;
+    filtrarPublicaciones();
+}
 
-        const imagen = document.createElement("img");
-        imagen.src = imagenSeleccionada;
-        imagen.alt = "Vista previa de la fotografía";
+// =====================================
+// BUSCAR Y FILTRAR
+// =====================================
 
-        imagePreview.appendChild(imagen);
-    };
-
-    lector.readAsDataURL(archivo);
-    formMessage.textContent = "";
-});
-
-// Buscar y filtrar publicaciones
 function filtrarPublicaciones() {
     const busqueda = searchInput.value.toLowerCase().trim();
     const estadoSeleccionado = statusFilter.value;
@@ -167,43 +149,165 @@ function filtrarPublicaciones() {
     mostrarPublicaciones(resultados);
 }
 
-// Publicar un nuevo objeto
-publishForm.addEventListener("submit", (evento) => {
-    evento.preventDefault();
-
-    const nuevaPublicacion = {
-        id: Date.now(),
-        nombre: publishForm.nombre.value.trim(),
-        descripcion: publishForm.descripcion.value.trim(),
-        categoria: publishForm.categoria.value,
-        lugar: publishForm.lugar.value.trim(),
-        fecha: publishForm.fecha.value,
-        estado: publishForm.estado.value,
-        imagen: imagenSeleccionada
-    };
-
-    publicaciones.unshift(nuevaPublicacion);
-
-    // Mostrar todas las publicaciones para encontrar la nueva
-    searchInput.value = "";
-    statusFilter.value = "todos";
-
-    filtrarPublicaciones();
-
-    publishForm.reset();
-    imagePreview.innerHTML = "";
-    imagenSeleccionada = "";
-
-    formMessage.textContent = "¡Objeto publicado correctamente!";
-
-    document.getElementById("catalogo").scrollIntoView({
-        behavior: "smooth"
-    });
-});
-
-// Eventos de búsqueda y filtros
 searchInput.addEventListener("input", filtrarPublicaciones);
 statusFilter.addEventListener("change", filtrarPublicaciones);
 
-// Mostrar publicaciones al iniciar
-mostrarPublicaciones(publicaciones);
+// =====================================
+// VISTA PREVIA DE LA FOTOGRAFÍA
+// =====================================
+
+imageInput.addEventListener("change", () => {
+    const archivo = imageInput.files[0];
+
+    imagePreview.replaceChildren();
+
+    if (!archivo) return;
+
+    const formatosPermitidos = [
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+    ];
+
+    if (!formatosPermitidos.includes(archivo.type)) {
+        formMessage.textContent =
+            "Utiliza una imagen JPG, PNG o WebP.";
+
+        imageInput.value = "";
+        return;
+    }
+
+    if (archivo.size > 5 * 1024 * 1024) {
+        formMessage.textContent =
+            "La imagen no debe superar los 5 MB.";
+
+        imageInput.value = "";
+        return;
+    }
+
+    const imagen = document.createElement("img");
+    imagen.src = URL.createObjectURL(archivo);
+    imagen.alt = "Vista previa de la fotografía";
+
+    imagePreview.appendChild(imagen);
+    formMessage.textContent = "";
+});
+
+// =====================================
+// SUBIR FOTOGRAFÍA A STORAGE
+// =====================================
+
+async function subirImagen(archivo) {
+    const extension = {
+        "image/jpeg": "jpg",
+        "image/png": "png",
+        "image/webp": "webp"
+    }[archivo.type];
+
+    const nombreArchivo =
+        `${Date.now()}-${Math.random().toString(36).slice(2)}.${extension}`;
+
+    const { error } = await supabaseClient
+        .storage
+        .from("fotos")
+        .upload(nombreArchivo, archivo, {
+            cacheControl: "3600",
+            upsert: false
+        });
+
+    if (error) {
+        throw error;
+    }
+
+    const { data } = supabaseClient
+        .storage
+        .from("fotos")
+        .getPublicUrl(nombreArchivo);
+
+    return data.publicUrl;
+}
+
+// =====================================
+// PUBLICAR OBJETO
+// =====================================
+
+publishForm.addEventListener("submit", async (evento) => {
+    evento.preventDefault();
+
+    const boton = publishForm.querySelector(
+        'button[type="submit"]'
+    );
+
+    boton.disabled = true;
+    boton.textContent = "Publicando...";
+    formMessage.textContent = "";
+
+    try {
+        let imagenUrl = null;
+
+        const archivo = imageInput.files[0];
+
+        // Subir fotografía si se seleccionó una
+        if (archivo) {
+            imagenUrl = await subirImagen(archivo);
+        }
+
+        // Preparar información del objeto
+        const nuevaPublicacion = {
+            nombre: publishForm.nombre.value.trim(),
+            descripcion: publishForm.descripcion.value.trim(),
+            categoria: publishForm.categoria.value,
+            lugar: publishForm.lugar.value.trim(),
+            fecha: publishForm.fecha.value,
+            estado: publishForm.estado.value,
+            imagen_url: imagenUrl
+        };
+
+        // Guardar publicación en la base de datos
+        const { error } = await supabaseClient
+            .from("publicaciones")
+            .insert(nuevaPublicacion);
+
+        if (error) {
+            throw error;
+        }
+
+        // Limpiar formulario
+        publishForm.reset();
+        imagePreview.replaceChildren();
+
+        searchInput.value = "";
+        statusFilter.value = "todos";
+
+        // Actualizar catálogo
+        await cargarPublicaciones();
+
+        formMessage.textContent =
+            "¡Objeto publicado correctamente!";
+
+        document.getElementById("catalogo").scrollIntoView({
+            behavior: "smooth"
+        });
+
+    } catch (error) {
+        console.error("Error al publicar:", error);
+
+        formMessage.textContent =
+            "No se pudo publicar. Revisa tu conexión e inténtalo nuevamente.";
+
+    } finally {
+        boton.disabled = false;
+        boton.textContent = "Publicar objeto";
+    }
+});
+
+// =====================================
+// INICIAR APLICACIÓN
+// =====================================
+
+if (!supabaseClient) {
+    itemsGrid.textContent =
+        "No se pudo conectar con Supabase. Revisa config.js.";
+} else {
+    cargarPublicaciones();
+}
