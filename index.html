@@ -156,7 +156,32 @@
                         >
                     </div>
                 </div>
-        
+
+                <div class="form-group">
+                    <label for="contactoTipo">Medio de contacto</label>
+                    <select id="contactoTipo" name="contactoTipo" required>
+                        <option value="">Selecciona cómo contactarte</option>
+                        <option value="correo">Correo electrónico</option>
+                        <option value="whatsapp">WhatsApp</option>
+                        <option value="presencial">Presencial</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="contactoDato">Dato de contacto o instrucciones</label>
+                    <input
+                        type="text"
+                        id="contactoDato"
+                        name="contactoDato"
+                        placeholder="Ej. correo@ejemplo.com"
+                        maxlength="150"
+                        required
+                    >
+                    <small>
+                        Si seleccionas presencial, indica dónde y cuándo pueden encontrarte.
+                    </small>
+                </div>
+                
                 <div class="form-group">
                     <label for="imagen">Fotografía</label>
                     <input
