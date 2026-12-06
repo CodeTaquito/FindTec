@@ -4,7 +4,9 @@ const supabaseClient = window.supabaseClient;
 // Elementos del catálogo
 const itemsGrid = document.getElementById("itemsGrid");
 const searchInput = document.getElementById("searchInput");
-const statusFilter = document.getElementById("statusFilter");
+const categoryFilter = document.getElementById("categoryFilter");
+
+let estadoActual = "todos";
 
 // Elementos del formulario
 const publishForm = document.getElementById("publishForm");
@@ -148,7 +150,43 @@ async function cargarPublicaciones() {
         contacto_dato: publicacion.contacto_dato,
     }));
 
+    actualizarCategorias();
     filtrarPublicaciones();
+}
+
+// =====================================
+// CARGAR CATEGORÍAS
+// =====================================
+
+function actualizarCategorias() {
+    const categoriaActual = categoryFilter.value;
+
+    const categorias = [
+        ...new Set(
+            publicaciones.map(publicacion => publicacion.categoria)
+        )
+    ].sort();
+
+    categoryFilter.replaceChildren();
+
+    const opcionTodos = document.createElement("option");
+    opcionTodos.value = "todos";
+    opcionTodos.textContent = "Todas las categorías";
+
+    categoryFilter.appendChild(opcionTodos);
+
+    categorias.forEach(categoria => {
+        const opcion = document.createElement("option");
+
+        opcion.value = categoria;
+        opcion.textContent = categoria;
+
+        categoryFilter.appendChild(opcion);
+    });
+
+    categoryFilter.value = categorias.includes(categoriaActual)
+        ? categoriaActual
+        : "todos";
 }
 
 // =====================================
@@ -157,7 +195,7 @@ async function cargarPublicaciones() {
 
 function filtrarPublicaciones() {
     const busqueda = searchInput.value.toLowerCase().trim();
-    const estadoSeleccionado = statusFilter.value;
+    const categoriaSeleccionada = categoryFilter.value;
 
     const resultados = publicaciones.filter(publicacion => {
         const coincideBusqueda =
@@ -167,17 +205,35 @@ function filtrarPublicaciones() {
             publicacion.lugar.toLowerCase().includes(busqueda);
 
         const coincideEstado =
-            estadoSeleccionado === "todos" ||
-            publicacion.estado === estadoSeleccionado;
+            estadoActual === "todos" ||
+            publicacion.estado === estadoActual;
 
-        return coincideBusqueda && coincideEstado;
+        const coincideCategoria =
+            categoriaSeleccionada === "todos" ||
+            publicacion.categoria === categoriaSeleccionada;
+
+        return coincideBusqueda &&
+               coincideEstado &&
+               coincideCategoria;
     });
 
     mostrarPublicaciones(resultados);
 }
 
 searchInput.addEventListener("input", filtrarPublicaciones);
-statusFilter.addEventListener("change", filtrarPublicaciones);
+
+categoryFilter.addEventListener("change", filtrarPublicaciones);
+
+// Filtrar desde el navbar
+document.querySelectorAll(".navbar a[data-status]").forEach(enlace => {
+    enlace.addEventListener("click", () => {
+        estadoActual = enlace.dataset.status;
+
+        categoryFilter.value = "todos";
+
+        filtrarPublicaciones();
+    });
+});
 
 // =====================================
 // VISTA PREVIA DE LA FOTOGRAFÍA
@@ -307,7 +363,8 @@ publishForm.addEventListener("submit", async (evento) => {
         imagePreview.replaceChildren();
 
         searchInput.value = "";
-        statusFilter.value = "todos";
+        categoryFilter.value = "todos";
+        estadoActual = "todos";
 
         // Actualizar catálogo
         await cargarPublicaciones();
