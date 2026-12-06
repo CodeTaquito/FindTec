@@ -98,14 +98,59 @@ function mostrarPublicaciones(lista) {
 }
 
 
+
+// Elementos del formulario
+const publishForm = document.getElementById("publishForm");
+const imageInput = document.getElementById("imagen");
+const imagePreview = document.getElementById("imagePreview");
+const formMessage = document.getElementById("formMessage");
+
+// Imagen seleccionada
+let imagenSeleccionada = "";
+
+// Vista previa de la fotografía
+imageInput.addEventListener("change", () => {
+    const archivo = imageInput.files[0];
+
+    imagenSeleccionada = "";
+    imagePreview.innerHTML = "";
+
+    if (!archivo) return;
+
+    if (!archivo.type.startsWith("image/")) {
+        formMessage.textContent = "Selecciona un archivo de imagen válido.";
+        imageInput.value = "";
+        return;
+    }
+
+    if (archivo.size > 5 * 1024 * 1024) {
+        formMessage.textContent = "La imagen no debe superar los 5 MB.";
+        imageInput.value = "";
+        return;
+    }
+
+    const lector = new FileReader();
+
+    lector.onload = () => {
+        imagenSeleccionada = lector.result;
+
+        const imagen = document.createElement("img");
+        imagen.src = imagenSeleccionada;
+        imagen.alt = "Vista previa de la fotografía";
+
+        imagePreview.appendChild(imagen);
+    };
+
+    lector.readAsDataURL(archivo);
+    formMessage.textContent = "";
+});
+
 // Buscar y filtrar publicaciones
 function filtrarPublicaciones() {
-
     const busqueda = searchInput.value.toLowerCase().trim();
     const estadoSeleccionado = statusFilter.value;
 
     const resultados = publicaciones.filter(publicacion => {
-
         const coincideBusqueda =
             publicacion.nombre.toLowerCase().includes(busqueda) ||
             publicacion.descripcion.toLowerCase().includes(busqueda) ||
@@ -122,12 +167,43 @@ function filtrarPublicaciones() {
     mostrarPublicaciones(resultados);
 }
 
+// Publicar un nuevo objeto
+publishForm.addEventListener("submit", (evento) => {
+    evento.preventDefault();
+
+    const nuevaPublicacion = {
+        id: Date.now(),
+        nombre: publishForm.nombre.value.trim(),
+        descripcion: publishForm.descripcion.value.trim(),
+        categoria: publishForm.categoria.value,
+        lugar: publishForm.lugar.value.trim(),
+        fecha: publishForm.fecha.value,
+        estado: publishForm.estado.value,
+        imagen: imagenSeleccionada
+    };
+
+    publicaciones.unshift(nuevaPublicacion);
+
+    // Mostrar todas las publicaciones para encontrar la nueva
+    searchInput.value = "";
+    statusFilter.value = "todos";
+
+    filtrarPublicaciones();
+
+    publishForm.reset();
+    imagePreview.innerHTML = "";
+    imagenSeleccionada = "";
+
+    formMessage.textContent = "¡Objeto publicado correctamente!";
+
+    document.getElementById("catalogo").scrollIntoView({
+        behavior: "smooth"
+    });
+});
 
 // Eventos de búsqueda y filtros
 searchInput.addEventListener("input", filtrarPublicaciones);
-
 statusFilter.addEventListener("change", filtrarPublicaciones);
-
 
 // Mostrar publicaciones al iniciar
 mostrarPublicaciones(publicaciones);
