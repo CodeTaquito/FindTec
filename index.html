@@ -80,16 +80,105 @@
         </section>
 
         <!-- Publicar -->
-        <section class="publish" id="publicar">
-            <div class="section-heading">
-                <h2>¿Encontraste o perdiste algo?</h2>
-                <p>Ayuda a la comunidad publicando un objeto.</p>
+        
+<section class="publish-section" id="publicar">
+    <div class="section-header">
+        <h2>Publicar un objeto</h2>
+        <p>Comparte información sobre un objeto perdido o encontrado.</p>
+    </div>
+
+    <form id="publishForm" class="publish-form">
+        <div class="form-group">
+            <label for="nombre">Nombre del objeto</label>
+            <input
+                type="text"
+                id="nombre"
+                name="nombre"
+                placeholder="Ej. Audífonos inalámbricos"
+                maxlength="80"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="descripcion">Descripción</label>
+            <textarea
+                id="descripcion"
+                name="descripcion"
+                placeholder="Describe el objeto y sus características..."
+                maxlength="500"
+                required
+            ></textarea>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="categoria">Categoría</label>
+                <select id="categoria" name="categoria" required>
+                    <option value="">Selecciona una categoría</option>
+                    <option value="Electrónica">Electrónica</option>
+                    <option value="Material escolar">Material escolar</option>
+                    <option value="Accesorios">Accesorios</option>
+                    <option value="Ropa">Ropa</option>
+                    <option value="Otros">Otros</option>
+                </select>
             </div>
 
-            <div class="publish-placeholder">
-                <p>El formulario de publicación estará disponible próximamente.</p>
+            <div class="form-group">
+                <label for="estado">Estado</label>
+                <select id="estado" name="estado" required>
+                    <option value="perdido">Perdido</option>
+                    <option value="encontrado">Encontrado</option>
+                </select>
             </div>
-        </section>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="lugar">Lugar</label>
+                <input
+                    type="text"
+                    id="lugar"
+                    name="lugar"
+                    placeholder="Ej. Biblioteca"
+                    maxlength="100"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="fecha">Fecha</label>
+                <input
+                    type="date"
+                    id="fecha"
+                    name="fecha"
+                    required
+                >
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="imagen">Fotografía</label>
+            <input
+                type="file"
+                id="imagen"
+                name="imagen"
+                accept="image/*"
+                capture="environment"
+            >
+            <small>Puedes tomar una fotografía o seleccionar una imagen.</small>
+        </div>
+
+        <div id="imagePreview" class="image-preview"></div>
+
+        <button type="submit" class="btn btn-primary">
+            Publicar objeto
+        </button>
+
+        <p id="formMessage" class="form-message" aria-live="polite"></p>
+    </form>
+</section>
+
     </main>
 
     <!-- Pie de página -->
