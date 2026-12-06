@@ -340,3 +340,23 @@ body {
         width: 100%;
     }
 }
+
+/* Mensaje cuando no hay publicaciones */
+.empty-message {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 40px;
+    color: var(--text-muted);
+}
+
+/* Espacio para fotografías pendientes */
+.image-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    background-color: #E8EDF3;
+    font-size: 0.9rem;
+}
