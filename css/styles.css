@@ -49,20 +49,18 @@ body {
 .logo {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 14px;
 
     color: var(--white);
-    font-size: 1.4rem;
+    font-size: 1.5rem;
     font-weight: bold;
 }
 
 .logo-image {
-    width: 48px;
-    height: 48px;
+    width: 75px;
+    height: 65px;
     object-fit: contain;
-    background-color: var(--white);
-    border-radius: 6px;
-    padding: 4px;
+    display: block;
 }
 
 /* Navegación */
