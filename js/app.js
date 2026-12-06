@@ -128,7 +128,7 @@ async function cargarPublicaciones() {
         lugar: publicacion.lugar,
         fecha: publicacion.fecha,
         estado: publicacion.estado,
-        imagen: publicacion.imagen_url
+        imagen: publicacion.imagen_url,
         contacto_tipo: publicacion.contacto_tipo,
         contacto_dato: publicacion.contacto_dato,
     }));
