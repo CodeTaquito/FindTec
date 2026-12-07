@@ -29,8 +29,82 @@ chooseImageButton.addEventListener("click", () => {
 const imagePreview = document.getElementById("imagePreview");
 const formMessage = document.getElementById("formMessage");
 
+// Elementos del modal
+const itemModal = document.getElementById("itemModal");
+const closeModalButton = document.getElementById("closeModal");
+const modalImage = document.getElementById("modalImage");
+const modalImageFallback = document.getElementById("modalImageFallback");
+const modalStatus = document.getElementById("modalStatus");
+const modalName = document.getElementById("modalName");
+const modalCategory = document.getElementById("modalCategory");
+const modalPlace = document.getElementById("modalPlace");
+const modalDate = document.getElementById("modalDate");
+const modalDescription = document.getElementById("modalDescription");
+const modalContactType = document.getElementById("modalContactType");
+const modalContactData = document.getElementById("modalContactData");
+
 // Publicaciones obtenidas de Supabase
 let publicaciones = [];
+
+// =====================================
+// MODAL: DETALLES DE UNA PUBLICACIÓN
+// =====================================
+
+function abrirModal(publicacion) {
+    modalStatus.className = `status status-${publicacion.estado}`;
+    modalStatus.textContent =
+        publicacion.estado === "perdido" ? "Perdido" : "Encontrado";
+
+    modalName.textContent = publicacion.nombre;
+    modalCategory.textContent = publicacion.categoria;
+    modalPlace.textContent = publicacion.lugar;
+
+    // Evitar cambios de fecha por diferencias de zona horaria
+    modalDate.textContent = publicacion.fecha
+        ? new Date(`${publicacion.fecha}T00:00:00`).toLocaleDateString("es-MX")
+        : "No especificada";
+
+    modalDescription.textContent = publicacion.descripcion;
+
+    // Fotografía
+    if (publicacion.imagen) {
+        modalImage.src = publicacion.imagen;
+        modalImage.alt = `Fotografía de ${publicacion.nombre}`;
+        modalImage.hidden = false;
+        modalImageFallback.hidden = true;
+    } else {
+        modalImage.removeAttribute("src");
+        modalImage.hidden = true;
+        modalImageFallback.hidden = false;
+    }
+
+    // Información de contacto
+    const tiposContacto = {
+        correo: "Correo electrónico",
+        whatsapp: "WhatsApp",
+        presencial: "Contacto presencial"
+    };
+
+    modalContactType.textContent =
+        tiposContacto[publicacion.contacto_tipo] || "No especificado";
+
+    modalContactData.textContent =
+        publicacion.contacto_dato || "No disponible";
+
+    itemModal.showModal();
+}
+
+// Cerrar con el botón
+closeModalButton.addEventListener("click", () => {
+    itemModal.close();
+});
+
+// Cerrar al hacer clic fuera del contenido
+itemModal.addEventListener("click", (evento) => {
+    if (evento.target === itemModal) {
+        itemModal.close();
+    }
+});
 
 // =====================================
 // MOSTRAR PUBLICACIONES
@@ -51,6 +125,23 @@ function mostrarPublicaciones(lista) {
     lista.forEach(publicacion => {
         const tarjeta = document.createElement("article");
         tarjeta.className = "item-card";
+        tarjeta.setAttribute("role", "button");
+        tarjeta.setAttribute("tabindex", "0");
+        tarjeta.setAttribute(
+            "aria-label",
+            `Ver detalles de ${publicacion.nombre}`
+        );
+        
+        tarjeta.addEventListener("click", () => {
+            abrirModal(publicacion);
+        });
+        
+        tarjeta.addEventListener("keydown", (evento) => {
+            if (evento.key === "Enter" || evento.key === " ") {
+                evento.preventDefault();
+                abrirModal(publicacion);
+            }
+        });
 
         const contenedorImagen = document.createElement("div");
         contenedorImagen.className = "item-image";
@@ -91,14 +182,6 @@ function mostrarPublicaciones(lista) {
 
         const fecha = document.createElement("p");
         fecha.textContent = `Fecha: ${publicacion.fecha}`;
-
-        const contactoTipo = document.createElement("p");
-        contactoTipo.textContent =
-            `Contacto por: ${publicacion.contacto_tipo || "No especificado"}`;
-        
-        const contactoDato = document.createElement("p");
-        contactoDato.textContent =
-            `Información de contacto: ${publicacion.contacto_dato || "No disponible"}`;
         
         informacion.append(
             estado,
@@ -106,9 +189,7 @@ function mostrarPublicaciones(lista) {
             descripcion,
             categoria,
             lugar,
-            fecha,
-            contactoTipo,
-            contactoDato
+            fecha
         );
 
         tarjeta.append(contenedorImagen, informacion);
