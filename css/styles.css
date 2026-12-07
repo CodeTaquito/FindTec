@@ -305,8 +305,15 @@ body {
 /* Adaptación a celulares */
 @media (max-width: 600px) {
     .header {
-        flex-direction: column;
-        align-items: flex-start;
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 65px;
+        height: auto;
+        padding: 8px 5%;
+        gap: 5px;
     }
 
     .navbar {
@@ -514,21 +521,29 @@ body {
 /* Celulares */
 @media (max-width: 600px) {
     .header {
-        flex-direction: column;
-        align-items: stretch;
-        justify-content: center;
-        gap: 5px;
-        padding: 8px 5%;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
     }
 
     .logo {
-        font-size: 1.2rem;
-        gap: 10px;
+        display: flex;
+        align-items: center;
+        flex: 0 0 auto;
     }
 
     .logo-image {
         width: 75px;
         height: 42px;
+    }
+
+    .brand-name {
+        margin-left: auto;
+        font-family: inherit;
+        font-size: 1.5rem;
+        font-weight: bold;
+        white-space: nowrap;
     }
 
     .navbar {
@@ -675,13 +690,4 @@ body {
         gap: 10px;
     }
 
-    .brand-name {
-        margin-left: auto;
-        text-align: right;
-    }
-
-    .navbar {
-        width: 100%;
-        justify-content: center;
-    }
-}
+    
