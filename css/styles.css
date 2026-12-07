@@ -790,3 +790,8 @@ body {
         max-height: 280px;
     }
 }
+@media (max-width: 600px) {
+    .item-image {
+        height: 280px;
+    }
+}
