@@ -7,6 +7,45 @@
     <title>FindTec | Objetos perdidos</title>
     <link rel="stylesheet" href="css/styles.css">
 </head>
+
+    <dialog id="itemModal" class="item-modal">
+
+        <button type="button" id="closeModal" class="modal-close"
+            aria-label="Cerrar">×</button>
+    
+        <div class="modal-content">
+    
+            <div class="modal-image">
+                <img id="modalImage" src="" alt="Fotografía del objeto">
+                <p id="modalImageFallback" hidden>Sin fotografía</p>
+            </div>
+    
+            <div class="modal-info">
+    
+                <span id="modalStatus" class="status"></span>
+    
+                <h2 id="modalName"></h2>
+    
+                <div class="modal-details">
+                    <p><strong>Categoría:</strong> <span id="modalCategory"></span></p>
+                    <p><strong>Ubicación:</strong> <span id="modalPlace"></span></p>
+                    <p><strong>Fecha:</strong> <span id="modalDate"></span></p>
+                </div>
+    
+                <h3>Descripción</h3>
+                <p id="modalDescription"></p>
+    
+                <div class="modal-contact">
+                    <h3>Información de contacto</h3>
+                    <p id="modalContactType"></p>
+                    <p id="modalContactData"></p>
+                </div>
+    
+            </div>
+        </div>
+    
+    </dialog>
+    
 <body>
 
     <!-- Encabezado -->
