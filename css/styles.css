@@ -795,3 +795,31 @@ body {
         height: 280px;
     }
 }
+@media (max-width: 600px) {
+    .item-modal {
+        width: 95%;
+        max-height: 95vh;
+        overflow-y: auto;
+    }
+
+    .modal-content {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        padding: 16px;
+    }
+
+    .modal-image {
+        width: 100%;
+        height: 350px;
+        min-height: 350px;
+        max-height: none;
+        flex-shrink: 0;
+    }
+
+    .modal-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+}
