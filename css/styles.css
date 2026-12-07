@@ -287,15 +287,19 @@ body {
 }
 
 .item-image {
-    height: 170px;
-    background-color: #E8EDF3;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    background-color: #F0F3F7;
     overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .item-image img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
 }
 
 .image-placeholder {
@@ -673,5 +677,110 @@ body {
 
     .footer {
         padding: 25px 5%;
+    }
+}
+
+/* MODAL DE DETALLES */
+
+.item-modal {
+    width: min(900px, 92%);
+    max-height: 90vh;
+    margin: auto;
+    padding: 0;
+    border: none;
+    border-radius: 14px;
+    background-color: var(--white);
+    color: var(--text);
+    overflow-y: auto;
+}
+
+.item-modal::backdrop {
+    background-color: rgba(0, 0, 0, 0.65);
+}
+
+.modal-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+    padding: 30px;
+}
+
+.modal-image {
+    min-height: 300px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #F0F3F7;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.modal-image img {
+    width: 100%;
+    max-height: 420px;
+    object-fit: contain;
+}
+
+.modal-info h2 {
+    color: var(--primary-dark);
+    margin: 12px 0;
+}
+
+.modal-info h3 {
+    color: var(--primary-dark);
+    margin: 20px 0 8px;
+}
+
+.modal-info p {
+    overflow-wrap: anywhere;
+    margin-bottom: 8px;
+}
+
+.modal-details {
+    margin-top: 15px;
+    color: var(--text-muted);
+}
+
+.modal-contact {
+    padding: 15px;
+    margin-top: 20px;
+    background-color: var(--background);
+    border-radius: 8px;
+}
+
+.modal-close {
+    position: sticky;
+    top: 10px;
+    float: right;
+    margin: 10px 10px -45px 0;
+    z-index: 2;
+    width: 35px;
+    height: 35px;
+    border: none;
+    border-radius: 50%;
+    background-color: var(--white);
+    color: var(--text);
+    font-size: 25px;
+    cursor: pointer;
+}
+
+@media (max-width: 600px) {
+    .item-modal {
+        width: 95%;
+        max-height: 94vh;
+    }
+
+    .modal-content {
+        grid-template-columns: 1fr;
+        gap: 15px;
+        padding: 18px;
+    }
+
+    .modal-image {
+        min-height: 220px;
+    }
+
+    .modal-image img {
+        max-height: 280px;
     }
 }
